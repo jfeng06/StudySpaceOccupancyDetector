@@ -1,0 +1,73 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Fri Dec  5 21:46:37 2025
+
+@author: jrfjr
+"""
+
+from microbit import *
+import radio
+from time import sleep_us
+from machine import time_pulse_us
+
+TIME_OUT = 100000
+ECHO1 = pin1
+TRIGGER1 = pin1
+ECHO2 = pin15
+TRIGGER2 = pin15
+
+radio.config(group = 22)
+
+
+def distance(tp, ep):
+    ep.read_digital()
+    tp.write_digital(1)
+    sleep_us(10)
+    tp.write_digital(0)
+    ep.read_digital()
+    ts = time_pulse_us(ep, 1, TIME_OUT)
+    if ts > 0:
+        ts = ts * 17 // 100
+    return ts
+
+
+def updateCount(count):
+    dist1 = distance(TRIGGER1, ECHO1)
+    dist2 = distance(TRIGGER2, ECHO2)
+    print(dist1)
+    print(dist2)
+
+    if dist1 > 200 and dist2 > 200:
+        return count
+    elif dist1 - dist2 > 30:
+        count -= 1
+        print("Subtract 1")
+        sleep(1500)
+    elif dist2 - dist1 > 30:
+        count += 1
+        print("Add 1")
+        sleep(1500)
+    return count
+
+
+countA = 0
+countB = 0
+room = "A"
+while True :
+    if button_a.was_pressed():
+        room = "A"
+        display.show("A")
+    elif button_b.was_pressed():
+        room = "B"
+        display.show("B")
+
+    if room == "A":
+        countA = updateCount(countA)
+        #sleep(10)
+        radio.send(str(countA) + ", " + str(countB))
+
+
+    if room == "B":
+        countB = updateCount(countB)
+        #sleep(10)
+        radio.send(str(countA) + ", " + str(countB))
