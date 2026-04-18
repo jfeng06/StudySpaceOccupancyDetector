@@ -1,0 +1,30 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Fri Dec  5 21:46:43 2025
+
+@author: jrfjr
+"""
+
+from microbit import *
+import radio
+radio.on
+
+message = "0,0"
+values = [0, 0]
+radio.config(group = 22)
+while True:
+    message = radio.receive()
+    if message:
+        values = message.split(",")
+    if button_a.was_pressed():
+        display.scroll("A")
+        sleep(200)
+        display.scroll(str(values[0]))
+        sleep(500)
+        display.show(Image.DUCK)
+    elif button_b.was_pressed():
+        display.scroll("B")
+        sleep(200)
+        display.scroll(str(values[1]))
+        sleep(500)
+        display.show(Image.DUCK)
